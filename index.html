@@ -166,6 +166,15 @@ nav a:focus-visible{outline-offset:-3px}
 .white p{margin-top:12px}
 .thanks{margin:clamp(48px,6vw,72px) auto 0;text-align:center;font:400 clamp(1.25rem,2.4vw,1.55rem)/1.5 Cardo,Georgia,serif;max-width:46ch}
 
+.rsvp .close{margin:22px auto 0;font:1.35rem/1.4 Cardo,Georgia,serif;color:var(--gold)}
+
+.rsvp .close time{white-space:nowrap}
+
+#closed{margin:auto;width:min(460px,calc(100vw - 40px));padding:44px 30px 38px;text-align:center;background:var(--paper);color:var(--ink);border:1px solid var(--gold);outline:1px solid var(--gold);outline-offset:-10px}
+#closed::backdrop{background:#1a0810cc}
+#closed h2{font-size:2rem;color:var(--burgundy)}
+#closed p{margin:12px auto 26px;font-size:1.25rem}
+
 /* honeymoon */
 .moon{margin-top:56px}
 #acct{max-width:480px;margin:28px auto 0;text-align:left;border-top:1px solid #a77f8c}
@@ -379,6 +388,7 @@ footer{position:absolute;bottom:0;left:0;right:0;height:54px;padding-top:14px;ba
       <h2>Haven’t RSVP’d yet?</h2>
       <p>Please let us know if you’ll be joining us by filling in our short form.</p>
       <div class="btns"><a class="btn solid" data-rsvp href="https://forms.gle/ZzmcUoyWwsmZmVAb9" data-ext>RSVP</a></div>
+      <p class="close"><span id="closeWord">RSVPs close on</span> <time datetime="2027-03-29">Monday, 29 March 2027</time></p>
     </div>
     <div class="rsvp" id="registry">
       <h2>Wedding registry</h2>
@@ -399,6 +409,13 @@ footer{position:absolute;bottom:0;left:0;right:0;height:54px;padding-top:14px;ba
   <footer>Kyle & Zoë, 24 April 2027</footer>
 </section>
 </main>
+
+<dialog id="closed" aria-labelledby="closedT">
+  <h2 id="closedT">Sorry, RSVPs are closed</h2>
+  <p>Please contact the bride to RSVP.</p>
+  <form method="dialog"><button class="btn solid" autofocus>Close</button></form>
+</dialog>
+
 
 <script>
 (() => {
@@ -465,6 +482,15 @@ footer{position:absolute;bottom:0;left:0;right:0;height:54px;padding-top:14px;ba
   };
   $$('#cloth button').forEach(b => onHover(b, () => shake(b, 20)));
   loopInView($('#cloth'), $$('#cloth button'), 800, b => shake(b, 6), v => { clothOn = v; });
+  /* RSVPs close at the end of 29 March 2027, South African time. After that the button opens a message instead of the form. */
+  const RSVP_CLOSES = Date.parse('2027-03-30T00:00:00+02:00'), rsvpClosed = () => Date.now() >= RSVP_CLOSES;
+  if (rsvpClosed()) $('#closeWord').textContent = 'RSVPs closed on';
+  $$('[data-rsvp]').forEach(a => {
+    const stop = e => { if (rsvpClosed()) { e.preventDefault(); e.stopImmediatePropagation(); if (!$('#closed').open) $('#closed').showModal(); } };
+    a.addEventListener('click', stop, true); a.addEventListener('auxclick', stop, true);
+  });
+  $('#closed').addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+
   /* Banking details: show or hide */
   $('#bank').addEventListener('click', e => {
     const open = $('#acct').hidden; $('#acct').hidden = !open;
